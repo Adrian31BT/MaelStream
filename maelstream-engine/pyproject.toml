@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "maelstream-engine"
+version = "0.1.0"
+description = "Motor de MaelStream: captura, detección, edición y publicación de clips."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "keyring>=25",
+    "typer>=0.15",
+    # Fase 1: descarga y transcripción
+    "yt-dlp>=2025.1.1",
+    "faster-whisper>=1.1",
+    # faster-whisper 1.2 falla con PyAV 17+ (open() ya no acepta metadata_errors)
+    "av>=11,<17",
+    # Smart App Control bloquea ctranslate2.dll (sin firmar) de las versiones nuevas
+    # (4.9.2 bloqueada, <=4.9.0 funcionan). Subir solo comprobando que carga: maelstream doctor
+    "ctranslate2>=4.6.1,<4.9.1",
+]
+
+[project.optional-dependencies]
+# Transcripción con GPU NVIDIA en Windows: DLLs de CUDA (firmadas por NVIDIA).
+# Las registra core/gpu.py. Sin ellas, Whisper funciona en CPU.
+gpu = [
+    "nvidia-cublas-cu12; sys_platform == 'win32'",
+    "nvidia-cudnn-cu12>=9,<10; sys_platform == 'win32'",
+]
+dev = [
+    "pytest>=8",
+    "httpx>=0.28",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+maelstream = "maelstream_engine.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maelstream_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Migraciones autogeneradas por Alembic
+"src/maelstream_engine/migrations/versions/*" = ["E501"]
+# Cabecera del formato ASS: líneas largas por definición
+"src/maelstream_engine/editing/subtitles.py" = ["E501"]

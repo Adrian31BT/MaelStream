@@ -1,0 +1,29 @@
+# Base de datos de desarrollo de maelstream-cloud.
+#   docker compose up -d       → arrancar
+#   docker compose down        → parar (los datos se conservan en el volumen)
+#   docker compose down -v     → parar y BORRAR los datos
+name: maelstream-cloud
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: maelstream
+      POSTGRES_PASSWORD: maelstream
+      POSTGRES_DB: maelstream
+    ports:
+      # 5433 en el PC para no chocar con otro PostgreSQL que pudiera haber en 5432
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts que se ejecutan solo la primera vez (crea la base de datos de tests)
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maelstream -d maelstream"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,39 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Claves de firma de maelstream-cloud
+.secrets/
+
+# Datos locales de desarrollo (base de datos, videos, modelos)
+.data/
+*.db
+*.db-shm
+*.db-wal
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Node / Angular
+node_modules/
+.angular/
+
+# Tauri / Rust
+maelstream-desktop/src-tauri/target/
+maelstream-desktop/src-tauri/binaries/
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+.DS_Store
